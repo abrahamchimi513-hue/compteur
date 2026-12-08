@@ -1,0 +1,43 @@
+services:
+  api:
+    build: ./api
+    image: compteur-api:1.2
+    init: true
+    environment:
+      MESSAGE: ${MESSAGE:-Bienvenue}
+    volumes:
+      - donnees:/data
+    networks:
+      - interne
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+  web:
+    build: ./web
+    image: compteur-web:1.2
+    ports:
+      - '127.0.0.1:8080:80'
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - interne
+    restart: unless-stopped
+    mem_limit: 64m
+
+volumes:
+  donnees:
+
+networks:
+  interne:
